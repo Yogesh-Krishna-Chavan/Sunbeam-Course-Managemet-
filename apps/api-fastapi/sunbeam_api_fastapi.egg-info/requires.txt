@@ -1,0 +1,10 @@
+bcrypt<5,>=4.2
+fastapi<1,>=0.115
+PyJWT<3,>=2.10
+PyMySQL<2,>=1.1
+SQLAlchemy<3,>=2.0
+uvicorn[standard]<1,>=0.34
+
+[test]
+httpx<1,>=0.28
+pytest<9,>=8.0

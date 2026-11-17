@@ -1,1 +1,1 @@
-# Sunbeam-Course-Managemet-
+# Sunbeam-Course-Managemet
