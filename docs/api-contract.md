@@ -37,8 +37,7 @@ Collections place pagination in `meta`: `page`, `pageSize`, `total`, and `totalP
 | Method and path | Roles | Purpose |
 | --- | --- | --- |
 | `POST /auth/login` | Public | Issue access and refresh tokens. |
-| `POST /auth/refresh` | Public with refresh token | Rotate refresh token and issue access token. |
-| `POST /auth/logout` | Authenticated | Revoke current refresh session. |
+| `POST /auth/logout` | Authenticated | Client-side sign-out acknowledgement; client discards its access token. |
 | `GET /auth/me` | Admin, Staff | Current user/profile. |
 | `GET, POST /staff` | Admin | List/create staff. |
 | `GET, PATCH, DELETE /staff/{staffId}` | Admin | Read/update/archive staff. |

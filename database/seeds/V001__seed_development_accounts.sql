@@ -11,7 +11,7 @@ ON DUPLICATE KEY UPDATE
     description = VALUES(description);
 
 INSERT INTO users (role_id, email, password_hash, is_active)
-SELECT id, 'admin@sunbeam.local', '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', TRUE
+SELECT id, 'admin@sunbeam.local', '$2b$10$1XILBEAcq.QYDAUktv5mgebOtWFlp1A1F2TFUMS7nu9/7RsiLEsTy', TRUE
 FROM roles WHERE code = 'ADMIN'
 ON DUPLICATE KEY UPDATE
     role_id = VALUES(role_id),
@@ -19,7 +19,7 @@ ON DUPLICATE KEY UPDATE
     is_active = TRUE;
 
 INSERT INTO users (role_id, email, password_hash, is_active)
-SELECT id, 'staff@sunbeam.local', '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', TRUE
+SELECT id, 'staff@sunbeam.local', '$2b$10$1XILBEAcq.QYDAUktv5mgebOtWFlp1A1F2TFUMS7nu9/7RsiLEsTy', TRUE
 FROM roles WHERE code = 'STAFF'
 ON DUPLICATE KEY UPDATE
     role_id = VALUES(role_id),

@@ -68,6 +68,11 @@ def test_contract_requires_jwt_and_admin_role():
     assert forbidden.json()["error"]["code"] == "FORBIDDEN"
 
 
+def test_health_and_ready_contract_endpoints():
+    assert client.get("/health").json() == {"success": True, "data": {"status": "ok"}}
+    assert client.get("/ready").json() == {"success": True, "data": {"status": "ready"}}
+
+
 def test_create_matches_express_contract_shape_and_normalization():
     response = client.post("/api/v1/staff", headers=headers(), json=create_payload())
     assert response.status_code == 201

@@ -18,5 +18,7 @@ export const env = Object.freeze({
   jwtSecret: required('JWT_SECRET'),
   jwtIssuer: required('JWT_ISSUER'),
   jwtAudience: required('JWT_AUDIENCE'),
-  bcryptRounds
+  bcryptRounds,
+  accessTokenTtlSeconds: Number.parseInt(process.env.ACCESS_TOKEN_TTL_SECONDS ?? '900', 10),
+  refreshTokenTtlDays: Number.parseInt(process.env.REFRESH_TOKEN_TTL_DAYS ?? '7', 10)
 });

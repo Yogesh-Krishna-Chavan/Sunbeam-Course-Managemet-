@@ -10,6 +10,8 @@ class Settings:
     jwt_issuer: str
     jwt_audience: str
     bcrypt_rounds: int
+    access_token_ttl_seconds: int
+    refresh_token_ttl_days: int
 
 
 @lru_cache
@@ -24,4 +26,4 @@ def get_settings() -> Settings:
     database_url = os.environ["DATABASE_URL"]
     if database_url.startswith("mysql://"):
         database_url = database_url.replace("mysql://", "mysql+pymysql://", 1)
-    return Settings(database_url, os.environ["JWT_SECRET"], os.environ["JWT_ISSUER"], os.environ["JWT_AUDIENCE"], rounds)
+    return Settings(database_url, os.environ["JWT_SECRET"], os.environ["JWT_ISSUER"], os.environ["JWT_AUDIENCE"], rounds, int(os.getenv("ACCESS_TOKEN_TTL_SECONDS", "900")), int(os.getenv("REFRESH_TOKEN_TTL_DAYS", "7")))

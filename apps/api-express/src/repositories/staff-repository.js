@@ -6,6 +6,7 @@ const staffColumns = `
 export function createStaffRepository(pool) {
   return {
     async inTransaction(work) {
+      // A staff user has two rows (users + staff), so they must succeed or fail together.
       const connection = await pool.getConnection();
       try {
         await connection.beginTransaction();
@@ -76,6 +77,7 @@ export function createStaffRepository(pool) {
     },
 
     async updateUser(executor, userId, values) {
+      // Column names come from this fixed map; only values come from the request.
       const fields = [];
       const parameters = [];
       if (values.email !== undefined) { fields.push('email = ?'); parameters.push(values.email); }

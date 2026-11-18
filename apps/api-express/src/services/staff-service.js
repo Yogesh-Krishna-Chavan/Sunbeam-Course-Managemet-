@@ -10,6 +10,7 @@ function mapStaff(row) {
 }
 
 export function createStaffService({ repository, passwordHasher = bcrypt, bcryptRounds }) {
+  // Shared guard: services return business errors, never raw database null values.
   async function getRequired(staffId, executor) {
     const staff = await repository.findById(staffId, executor);
     if (!staff) throw new AppError(404, 'STAFF_NOT_FOUND', 'Staff member not found.');
@@ -18,6 +19,8 @@ export function createStaffService({ repository, passwordHasher = bcrypt, bcrypt
 
   return {
     async create(input) {
+      // Password hashing happens before the database transaction. Plain passwords
+      // are never passed to the repository or written to the users table.
       const passwordHash = await passwordHasher.hash(input.password, bcryptRounds);
       return repository.inTransaction(async (connection) => {
         const role = await repository.findStaffRole(connection);
@@ -46,6 +49,7 @@ export function createStaffService({ repository, passwordHasher = bcrypt, bcrypt
         const passwordHash = input.password === undefined ? undefined : await passwordHasher.hash(input.password, bcryptRounds);
         await repository.updateUser(connection, current.userId, { email: input.email, passwordHash });
         await repository.updateStaff(connection, staffId, input);
+        // Keep the login account and staff profile active state in sync.
         if (input.isActive !== undefined) await repository.setActive(connection, staffId, input.isActive);
         return mapStaff(await getRequired(staffId, connection));
       });
