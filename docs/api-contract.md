@@ -40,13 +40,13 @@ Collections place pagination in `meta`: `page`, `pageSize`, `total`, and `totalP
 | `POST /auth/logout` | Authenticated | Client-side sign-out acknowledgement; client discards its access token. |
 | `GET /auth/me` | Admin, Staff | Current user/profile. |
 | `GET, POST /staff` | Admin | List/create staff. |
-| `GET, PATCH, DELETE /staff/{staffId}` | Admin | Read/update/archive staff. |
+| `GET, PATCH, DELETE /staff/{staffId}` | Admin | Read/update/delete staff. Delete is blocked when assignments or daily logs exist. |
 | `GET, POST /courses` | Admin | List/create courses. |
-| `GET, PATCH, DELETE /courses/{courseId}` | Admin | Read/update/archive course. |
+| `GET, PATCH, DELETE /courses/{courseId}` | Admin | Read/update/delete course. Delete is blocked when modules or staff assignments exist. |
 | `GET, POST /courses/{courseId}/modules` | Admin | List/create modules in course. |
-| `GET, PATCH, DELETE /modules/{moduleId}` | Admin | Read/update/archive module. |
+| `GET, PATCH, DELETE /modules/{moduleId}` | Admin | Read/update/delete module. Delete is blocked when staff assignments exist. |
 | `GET, POST /assignments` | Admin | List/create staff assignment. |
-| `PATCH, DELETE /assignments/{assignmentId}` | Admin | Update/end assignment. |
+| `PATCH, DELETE /assignments/{assignmentId}` | Admin | Update/delete assignment. Delete is blocked when schedules exist. |
 | `GET, POST /schedules` | Admin | List/create schedule session. |
 | `GET, PATCH, DELETE /schedules/{scheduleId}` | Admin | Read/update/cancel schedule. |
 | `POST /schedule-imports` | Admin | Upload workbook and create import job. |

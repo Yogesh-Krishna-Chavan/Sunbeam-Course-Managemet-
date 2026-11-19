@@ -1,2 +1,41 @@
-import { AppError } from '../lib/app-error.js';
-export function createModuleService(moduleRepository, courseRepository) { const module=async id=>{const x=await moduleRepository.findById(id);if(!x)throw new AppError(404,'MODULE_NOT_FOUND','Module not found.');return x;}; const course=async id=>{const x=await courseRepository.findById(id);if(!x)throw new AppError(404,'COURSE_NOT_FOUND','Course not found.');return x;}; return { listByCourse:async id=>{await course(id);return moduleRepository.findByCourse(id);}, create:async(id,data)=>{await course(id);const moduleId=await moduleRepository.create(id,data);return module(moduleId);}, getById:module, update:async(id,data)=>{await module(id);await moduleRepository.update(id,data);return module(id);}, archive:async id=>{if(!await moduleRepository.archive(id))throw new AppError(404,'MODULE_NOT_FOUND','Module not found.');} }; }
+import { AppError } from "../lib/app-error.js";
+
+export function createModuleService(moduleRepository, courseRepository) {
+  async function getRequiredModule(id) {
+    const record = await moduleRepository.findById(id);
+    if (!record)
+      throw new AppError(404, "MODULE_NOT_FOUND", "Module not found.");
+    return record;
+  }
+  async function confirmCourseExists(id) {
+    if (!(await courseRepository.findById(id)))
+      throw new AppError(404, "COURSE_NOT_FOUND", "Course not found.");
+  }
+  return {
+    async listByCourse(courseId) {
+      await confirmCourseExists(courseId);
+      return moduleRepository.findByCourse(courseId);
+    },
+    async create(courseId, data) {
+      await confirmCourseExists(courseId);
+      return getRequiredModule(await moduleRepository.create(courseId, data));
+    },
+    getById: getRequiredModule,
+    async update(id, data) {
+      await getRequiredModule(id);
+      await moduleRepository.update(id, data);
+      return getRequiredModule(id);
+    },
+    async remove(id) {
+      await getRequiredModule(id);
+      if (await moduleRepository.hasAssignments(id)) {
+        throw new AppError(
+          409,
+          "MODULE_HAS_ASSIGNMENTS",
+          "Modules with staff assignments cannot be deleted.",
+        );
+      }
+      await moduleRepository.remove(id);
+    },
+  };
+}

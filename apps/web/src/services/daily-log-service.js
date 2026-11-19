@@ -1,0 +1,10 @@
+import api from "../lib/api";
+const unwrap = (request) => request.then(({ data }) => data.data);
+export const getDailyLogs = (params) => unwrap(api.get("/daily-logs", { params }));
+export const createDailyLog = (payload) => unwrap(api.post("/daily-logs", payload));
+export const updateDailyLog = (id, payload) => unwrap(api.patch(`/daily-logs/${id}`, payload));
+export const deleteDailyLog = (id) => api.delete(`/daily-logs/${id}`);
+export const submitDailyLog = (id) => unwrap(api.post(`/daily-logs/${id}/submit`));
+export const resubmitDailyLog = (id) => unwrap(api.post(`/daily-logs/${id}/resubmit`));
+export const approveDailyLog = (id) => unwrap(api.post(`/daily-logs/${id}/approve`));
+export const rejectDailyLog = (id, remark) => unwrap(api.post(`/daily-logs/${id}/reject`, { remark }));

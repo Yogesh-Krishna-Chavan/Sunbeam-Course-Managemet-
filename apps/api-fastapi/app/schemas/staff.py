@@ -23,7 +23,11 @@ class StaffCreate(BaseModel):
     @classmethod
     def valid_email(cls, value: str) -> str:
         value = clean(value).lower()
-        if value.count("@") != 1 or "." not in value.split("@", 1)[1] or any(char.isspace() for char in value):
+        if (
+            value.count("@") != 1
+            or "." not in value.split("@", 1)[1]
+            or any(char.isspace() for char in value)
+        ):
             raise ValueError("Must be a valid email address.")
         return value
 
@@ -61,11 +65,23 @@ class StaffUpdate(BaseModel):
         if value is None:
             return value
         value = clean(value).lower()
-        if value.count("@") != 1 or "." not in value.split("@", 1)[1] or any(char.isspace() for char in value):
+        if (
+            value.count("@") != 1
+            or "." not in value.split("@", 1)[1]
+            or any(char.isspace() for char in value)
+        ):
             raise ValueError("Must be a valid email address.")
         return value
 
-    @field_validator("email", "password", "employeeCode", "firstName", "lastName", "isActive", mode="before")
+    @field_validator(
+        "email",
+        "password",
+        "employeeCode",
+        "firstName",
+        "lastName",
+        "isActive",
+        mode="before",
+    )
     @classmethod
     def required_updates_cannot_be_null(cls, value):
         if value is None:

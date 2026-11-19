@@ -4,7 +4,7 @@ This API is the Python implementation of the same `/api/v1/staff` contract as `a
 
 ## Setup
 
-Create a virtual environment, install the project with its test extra, copy `.env.example` to `.env`, and supply the same shared MySQL database/JWT values used by Express.
+Create a virtual environment, install the project with its test extra, copy `.env.example` to `.env`, and supply the same shared MySQL database/JWT values used by Express. The application loads this local `.env` file automatically.
 
 ```bash
 python3 -m venv .venv
@@ -12,6 +12,8 @@ python3 -m venv .venv
 .venv/bin/uvicorn app.main:app --reload --port 8000
 .venv/bin/pytest
 ```
+
+If a MySQL password contains `@`, encode it as `%40` in `DATABASE_URL`.
 
 ## Parity rules
 

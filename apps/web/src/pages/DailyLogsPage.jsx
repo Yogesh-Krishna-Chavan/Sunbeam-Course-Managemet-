@@ -1,0 +1,25 @@
+import { useEffect, useState } from "react";
+import { getCurrentUser } from "../lib/session";
+import ErrorMessage from "../components/ErrorMessage";
+import { TextAreaField, TextField } from "../components/Field";
+import Loading from "../components/Loading";
+import Notice from "../components/Notice";
+import PageHeader from "../components/PageHeader";
+import { approveDailyLog, createDailyLog, deleteDailyLog, getDailyLogs, rejectDailyLog, resubmitDailyLog, submitDailyLog } from "../services/daily-log-service";
+import { getApiError } from "../services/error-service";
+import { getMySchedules } from "../services/workspace-service";
+
+const blank = { scheduleId: "", workDate: "", actualHours: "", workDescription: "" };
+export default function DailyLogsPage() {
+  const isAdmin = getCurrentUser()?.role === "ADMIN"; const [logs, setLogs] = useState([]); const [schedules, setSchedules] = useState([]); const [form, setForm] = useState(blank);
+  const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
+  async function load() { setLoading(true); try { const requests = [getDailyLogs()]; if (!isAdmin) requests.push(getMySchedules()); const [logData, scheduleData = []] = await Promise.all(requests); setLogs(logData); setSchedules(scheduleData); } catch (e) { setError(getApiError(e)); } finally { setLoading(false); } }
+  useEffect(() => { load(); }, [isAdmin]);
+  function change(e) { setForm((value) => ({ ...value, [e.target.name]: e.target.value })); }
+  async function addLog(e) { e.preventDefault(); setSaving(true); try { await createDailyLog({ ...form, scheduleId: Number(form.scheduleId), actualHours: Number(form.actualHours) }); setNotice("Daily log saved as a draft."); setForm(blank); load(); } catch (e) { setError(getApiError(e)); } finally { setSaving(false); } }
+  async function action(log, type) { try { if (type === "submit") await submitDailyLog(log.id); if (type === "resubmit") await resubmitDailyLog(log.id); if (type === "delete") { if (!window.confirm("Delete this log?")) return; await deleteDailyLog(log.id); } if (type === "approve") await approveDailyLog(log.id); if (type === "reject") { const remark = window.prompt("Reason for rejection:"); if (!remark) return; await rejectDailyLog(log.id, remark); } setNotice("Daily log updated."); load(); } catch (e) { setError(getApiError(e)); } }
+  const scheduleOptions = [{ value: "", label: "Choose schedule" }, ...schedules.map((item) => ({ value: item.id, label: `${new Date(item.startsAt).toLocaleString()} — ${item.courseCode}` }))];
+  return <><PageHeader title={isAdmin ? "Daily log verification" : "My daily logs"} description={isAdmin ? "Approve or reject submitted staff work logs." : "Record your completed work and submit it for review."} /><Notice message={notice} /><ErrorMessage message={error} />
+  <div className="row g-4">{!isAdmin && <div className="col-lg-4"><section className="card shadow-sm"><div className="card-body"><h2 className="h5">New daily log</h2><form className="row g-3" onSubmit={addLog}><TextField label="Schedule" name="scheduleId" value={form.scheduleId} onChange={change} options={scheduleOptions} required /><TextField label="Work date" name="workDate" type="date" value={form.workDate} onChange={change} required /><TextField label="Actual hours" name="actualHours" type="number" value={form.actualHours} onChange={change} required /><TextAreaField label="Work description" name="workDescription" value={form.workDescription} onChange={change} /><div><button className="btn btn-primary" disabled={saving}>{saving ? "Saving..." : "Save draft"}</button></div></form></div></section></div>}
+  <div className={isAdmin ? "col-12" : "col-lg-8"}><section className="card shadow-sm"><div className="card-body">{loading ? <Loading label="Loading daily logs..." /> : <div className="table-responsive"><table className="table"><thead><tr><th>Date</th><th>Hours</th><th>Description</th><th>Status</th><th /></tr></thead><tbody>{logs.map((log) => <tr key={log.id}><td>{log.workDate}</td><td>{log.actualHours}</td><td>{log.workDescription}</td><td>{log.status}</td><td className="text-end">{isAdmin && log.status === "SUBMITTED" && <><button className="btn btn-sm btn-success me-2" onClick={() => action(log, "approve")}>Approve</button><button className="btn btn-sm btn-outline-danger" onClick={() => action(log, "reject")}>Reject</button></>}{!isAdmin && log.status === "DRAFT" && <><button className="btn btn-sm btn-primary me-2" onClick={() => action(log, "submit")}>Submit</button><button className="btn btn-sm btn-outline-danger" onClick={() => action(log, "delete")}>Delete</button></>}{!isAdmin && log.status === "REJECTED" && <button className="btn btn-sm btn-primary" onClick={() => action(log, "resubmit")}>Resubmit</button>}</td></tr>)}{!logs.length && <tr><td colSpan="5" className="text-center text-muted py-4">No daily logs found.</td></tr>}</tbody></table></div>}</div></section></div></div></>;
+}

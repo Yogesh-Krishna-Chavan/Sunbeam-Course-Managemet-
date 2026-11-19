@@ -1,10 +1,10 @@
-import mysql from 'mysql2/promise';
-import { env } from './env.js';
+import mysql from "mysql2/promise";
+import { env } from "./env.js";
 
 export const pool = mysql.createPool({
   uri: env.databaseUrl,
   waitForConnections: true,
   connectionLimit: 10,
   namedPlaceholders: false,
-  timezone: 'Z'
+  timezone: "Z",
 });

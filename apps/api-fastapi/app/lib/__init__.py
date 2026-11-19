@@ -1,0 +1,1 @@
+"""Small shared response helpers."""

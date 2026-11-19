@@ -8,9 +8,11 @@ export function sendError(res, error) {
   return res.status(error.status ?? 500).json({
     success: false,
     error: {
-      code: error.code ?? 'INTERNAL_ERROR',
-      message: error.status ? error.message : 'An unexpected server error occurred.',
-      ...(error.details ? { details: error.details } : {})
-    }
+      code: error.code ?? "INTERNAL_ERROR",
+      message: error.status
+        ? error.message
+        : "An unexpected server error occurred.",
+      ...(error.details ? { details: error.details } : {}),
+    },
   });
 }
