@@ -32,7 +32,10 @@ export default function Login() {
 
   return <main className="container py-5" style={{ maxWidth: 460 }}>
     <section className="card shadow-sm"><div className="card-body p-4">
-      <h1 className="h3 mb-3">Sunbeam CMS</h1><p className="text-muted">Sign in to manage your courses or workspace.</p>
+      <div className="login-brand">
+        <img src="/sunbeam.png" alt="Sunbeam" />
+      </div>
+      <h1 className="h3 mb-2 text-center">Sunbeam CMS</h1><p className="text-muted text-center mb-4">Sign in to manage your courses or workspace.</p>
       <ErrorMessage message={error} />
       <form onSubmit={submit}><div className="mb-3"><label className="form-label" htmlFor="email">Email</label><input className="form-control" id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></div>
       <div className="mb-3"><label className="form-label" htmlFor="password">Password</label><input className="form-control" id="password" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} /></div>

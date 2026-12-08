@@ -1,10 +1,14 @@
-# Database migrations
+# Shared database
 
-`database/migrations` is the single source of truth for the shared MySQL schema. Both Express and FastAPI consume it; neither service may create, alter, or migrate tables at startup.
+[sunbeam_database_setup.sql](sunbeam_database_setup.sql) is the single source of truth for the shared MySQL 8.0+ schema. It creates the `sunbeam` database, all required tables/indexes, and local development accounts in one run.
 
-For a fresh local setup without running separate files, use [sunbeam_database_setup.sql](sunbeam_database_setup.sql). It creates the `sunbeam` database, schema, indexes, and development accounts in one run. Do not run it against a database that already has the schema.
+Run it only for a fresh local database:
 
-Run migrations with one centralized runner (Flyway is the recommended choice) against MySQL 8.0+. Apply `database/seeds` only to local/development databases, separately from production migrations.
+```sql
+SOURCE /absolute/path/to/Sunbeam-Course-Managemet-/database/sunbeam_database_setup.sql;
+```
+
+Both Express and FastAPI use this database, but neither backend creates or changes tables when it starts.
 
 ## Application database rules
 
